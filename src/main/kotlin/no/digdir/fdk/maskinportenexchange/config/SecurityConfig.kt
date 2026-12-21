@@ -15,6 +15,7 @@ import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.Http403ForbiddenEntryPoint
 import org.springframework.security.web.util.matcher.RequestMatcher
 import org.springframework.web.filter.OncePerRequestFilter
+import java.security.MessageDigest
 
 @Configuration
 @EnableWebSecurity
@@ -65,7 +66,7 @@ class ApiKeyAuthenticationFilter(private val properties: ApiKeyProperties, priva
         val headerName = properties.headerName
         val providedApiKey = request.getHeader(headerName)
 
-        if (providedApiKey == null || providedApiKey != configuredApiKey) {
+        if (providedApiKey == null || !MessageDigest.isEqual(providedApiKey.toByteArray(), configuredApiKey.toByteArray())) {
             response.status = HttpServletResponse.SC_UNAUTHORIZED
             return
         }
